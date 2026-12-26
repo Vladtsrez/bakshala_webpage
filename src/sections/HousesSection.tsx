@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Users, Wifi, Bath, Coffee, Flame, Car, Waves } from 'lucide-react'
+import { Users, Wifi, Bath, Coffee, Flame, Car, Waves, Tv, Wind } from 'lucide-react'
 import { houses } from '../data/houses'
 import { openBooking } from '../lib/openBooking'
 import SectionBadge from '../components/ui/SectionBadge'
@@ -18,6 +18,8 @@ const ICONS: Record<string, React.FC<{ size?: number; className?: string }>> = {
   Джакузі: Bath,
   Камін: Flame,
   Причал: Waves,
+  Телевізор: Tv,
+  Кондиціонер: Wind,
 }
 
 export default function HousesSection() {
@@ -45,23 +47,27 @@ export default function HousesSection() {
             Оберіть свій <em className="text-bakshala-sand">будиночок</em>
           </h2>
           <p className="mt-5 text-bakshala-text/60 leading-[1.7] text-[15px]">
-            Дев'ять затишних просторів для відпочинку — кожен зі своїм характером.
+            Сім затишних просторів для відпочинку — кожен зі своїм характером.
           </p>
         </div>
 
         {/* Tabs */}
-        <div className="flex flex-wrap justify-center gap-2.5 mb-14">
+        <div className="flex md:flex-wrap md:justify-center gap-2.5 mb-10 md:mb-14 -mx-8 px-8 md:mx-0 md:px-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {houses.map((h, i) => (
             <button
               key={h.id}
-              onClick={() => handleTab(i)}
-              className={`px-5 py-3 border rounded-full text-[13px] tracking-[0.04em] transition-all duration-200 ${
+              onClick={(e) => {
+                handleTab(i)
+                e.currentTarget.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' })
+              }}
+              aria-pressed={activeIndex === i}
+              className={`flex-shrink-0 whitespace-nowrap px-5 py-3 border rounded-full text-[13px] tracking-[0.04em] transition-all duration-200 ${
                 activeIndex === i
                   ? 'bg-bakshala-lake border-bakshala-lake text-white'
                   : 'border-bakshala-text/20 text-bakshala-text/70 hover:border-bakshala-text'
               }`}
             >
-              {h.name}
+              {h.name.replace('Будиночок ', '')}
             </button>
           ))}
         </div>
@@ -80,12 +86,12 @@ export default function HousesSection() {
             animate="center"
             exit="exit"
             transition={{ duration: 0.42, ease: [0.22, 0.61, 0.36, 1] as [number, number, number, number] }}
-            className="grid grid-cols-1 md:grid-cols-[1.1fr_1fr] gap-16 items-center"
+            className="grid grid-cols-1 md:grid-cols-[1.1fr_1fr] gap-8 md:gap-16 items-center"
           >
             {/* Image */}
             <div className="relative overflow-hidden aspect-[4/3] group">
-              <span className="absolute top-4 left-4 z-10 bg-white/92 backdrop-blur-sm px-3.5 py-2 text-[11px] tracking-[0.18em] uppercase">
-                №&nbsp;0{activeIndex + 1}&nbsp;/&nbsp;04
+              <span className="absolute top-4 left-4 z-10 bg-white/90 backdrop-blur-sm px-3.5 py-2 text-[11px] tracking-[0.18em] uppercase">
+                №&nbsp;0{activeIndex + 1}&nbsp;/&nbsp;0{houses.length}
               </span>
               <img
                 src={house.image}
@@ -107,7 +113,7 @@ export default function HousesSection() {
               <div className="flex items-center gap-2 text-bakshala-text/60 mt-3.5 text-[14px]">
                 <Users size={16} />
                 <span>
-                  {house.capacity} · {house.area}
+                  {house.capacity} · {house.area} · {house.size}
                 </span>
               </div>
               <p className="text-bakshala-text/70 leading-[1.75] mt-6 mb-7 text-[15px]">

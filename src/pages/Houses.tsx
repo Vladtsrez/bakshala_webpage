@@ -2,10 +2,11 @@ import { Link } from 'react-router-dom'
 import {
   Users, Phone, Send, MessageCircle, AlertTriangle, X, Ban,
   Zap, PawPrint, Clock, Shield, Key, Flame, Volume2,
-  Cctv, TreePine, BedDouble, Star,
+  Cctv, TreePine, BedDouble, Star, Camera,
 } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { houses } from '../data/houses'
+import { openBooking } from '../lib/openBooking'
 import PageHero from '../components/shared/PageHero'
 import PageTransition from '../components/shared/PageTransition'
 import SectionBadge from '../components/ui/SectionBadge'
@@ -149,12 +150,14 @@ export default function Houses() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
             {houses.map((house) => (
-              <Link
+              <div
                 key={house.id}
-                to={`/houses/${house.id}`}
-                className="group block overflow-hidden border border-bakshala-text/10 hover:border-bakshala-lake transition-colors duration-300"
+                className="group relative flex flex-col overflow-hidden bg-white border border-bakshala-text/10 hover:border-bakshala-lake hover:shadow-[0_18px_40px_-24px_rgba(28,46,56,0.45)] transition-all duration-300"
               >
-                <div className="overflow-hidden aspect-[4/3]">
+                <div className="relative overflow-hidden aspect-[4/3]">
+                  <span className="absolute bottom-4 right-4 z-10 inline-flex items-center gap-1.5 bg-black/55 backdrop-blur-sm text-white px-3 py-1.5 text-[12px]">
+                    <Camera size={13} /> {house.images.length + 1}
+                  </span>
                   <img
                     src={house.image}
                     alt={house.name}
@@ -162,16 +165,21 @@ export default function Houses() {
                     className="w-full h-full object-cover transition-transform duration-[1s] ease-[cubic-bezier(.22,.61,.36,1)] group-hover:scale-[1.04]"
                   />
                 </div>
-                <div className="p-7">
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-[11px] tracking-[0.24em] uppercase text-bakshala-sand">{house.area}</span>
+                <div className="p-6 sm:p-7 flex flex-col flex-1">
+                  <div className="flex items-center justify-between gap-3 mb-3">
+                    <span className="text-[11px] tracking-[0.24em] uppercase text-bakshala-sand">{house.area} · {house.size}</span>
                     <div className="flex items-center gap-1.5 text-bakshala-text/50 text-[13px]">
                       <Users size={14} />
                       {house.capacity}
                     </div>
                   </div>
-                  <h3 className="font-serif font-light text-[28px] leading-tight mb-2">{house.name}</h3>
-                  <p className="text-bakshala-text/60 text-[14px] leading-relaxed mb-5">{house.description}</p>
+                  <h3 className="font-serif font-light text-[28px] leading-tight mb-2">
+                    {/* after:inset-0 робить клікабельною всю картку */}
+                    <Link to={`/houses/${house.id}`} className="after:absolute after:inset-0 after:z-10">
+                      {house.name}
+                    </Link>
+                  </h3>
+                  <p className="text-bakshala-text/60 text-[14px] leading-relaxed mb-5 flex-1">{house.description}</p>
                   <div className="flex items-end justify-between pt-4 border-t border-bakshala-text/10">
                     <div>
                       <span className="font-serif text-[28px] font-light leading-none">
@@ -187,14 +195,31 @@ export default function Houses() {
                     href="https://go.bookmenow.pro/t/rancho-bakshala?adults=2"
                     target="_blank"
                     rel="noopener noreferrer"
-                    onClick={(e) => e.stopPropagation()}
-                    className="block w-full text-center bg-bakshala-lake text-white py-3 sm:py-3.5 text-[11px] sm:text-[12px] tracking-widest uppercase mt-5 hover:bg-bakshala-lake/90 transition-colors"
+                    className="relative z-20 block w-full text-center bg-bakshala-lake text-white py-3 sm:py-3.5 text-[11px] sm:text-[12px] tracking-widest uppercase mt-5 hover:bg-bakshala-lake/90 transition-colors"
                   >
                     Забронювати самостійно
                   </a>
                 </div>
-              </Link>
+              </div>
             ))}
+
+            {/* Допомога з вибором — заповнює останню клітинку сітки */}
+            <div className="relative overflow-hidden bg-bakshala-deep text-white p-8 sm:p-12 flex flex-col justify-center min-h-[320px]">
+              <div className="absolute right-[-60px] top-[-60px] w-[220px] h-[220px] rounded-full border border-white/10 pointer-events-none" />
+              <div className="text-[11px] tracking-[0.24em] uppercase text-bakshala-sand mb-4">Потрібна порада?</div>
+              <h3 className="font-serif font-light text-[clamp(30px,3.4vw,44px)] leading-[1.1] mb-4">
+                Допоможемо обрати <em className="text-bakshala-sand">свій</em> будиночок
+              </h3>
+              <p className="text-white/65 text-[15px] leading-relaxed mb-8 max-w-[420px]">
+                Розкажіть, скільки вас і коли плануєте приїхати — підкажемо варіант, який підійде саме вам.
+              </p>
+              <button
+                onClick={openBooking}
+                className="self-start bg-bakshala-sand text-white px-8 py-4 text-[12px] tracking-widest uppercase hover:bg-bakshala-sand/90 transition-colors"
+              >
+                Зв'язатися з нами
+              </button>
+            </div>
           </div>
         </div>
       </section>

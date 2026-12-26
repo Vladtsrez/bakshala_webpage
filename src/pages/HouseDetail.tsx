@@ -1,7 +1,7 @@
 import { useParams, Link, Navigate } from 'react-router-dom'
-import { Users, ArrowLeft, Wifi, Bath, Coffee, Flame, Car, Waves, ArrowRight, Tv, Wind, X } from 'lucide-react'
+import { Users, ArrowLeft, Wifi, Bath, Coffee, Flame, Car, Waves, ArrowRight, Tv, Wind, X, ChevronLeft, ChevronRight } from 'lucide-react'
 import { openBooking } from '../lib/openBooking'
-import { useState } from 'react'
+import useLightbox from '../hooks/useLightbox'
 import { motion, AnimatePresence } from 'framer-motion'
 import { houses } from '../data/houses'
 import PageTransition from '../components/shared/PageTransition'
@@ -16,11 +16,10 @@ const ICONS: Record<string, React.FC<{ size?: number; className?: string }>> = {
 export default function HouseDetail() {
   const { id } = useParams<{ id: string }>()
   const house = houses.find((h) => h.id === id)
-  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null)
+  const allImages = house ? [house.image, ...house.images] : []
+  const { selectedIndex: lightboxIdx, setSelectedIndex: setLightboxIdx } = useLightbox(allImages)
 
   if (!house) return <Navigate to="/houses" replace />
-
-  const allImages = [house.image, ...house.images]
 
   const openLightbox = (i: number) => setLightboxIdx(i)
   const closeLightbox = () => setLightboxIdx(null)
@@ -47,10 +46,12 @@ export default function HouseDetail() {
           >
             {house.name}
           </h1>
-          <div className="flex items-center gap-6 mt-5 text-bakshala-mist/60 text-[14px]">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:gap-x-6 mt-5 text-bakshala-mist/60 text-[14px]">
             <div className="flex items-center gap-2"><Users size={15} /> {house.capacity}</div>
             <div>·</div>
             <div>{house.area}</div>
+            <div>·</div>
+            <div>{house.size}</div>
             <div>·</div>
             <div className="text-bakshala-sand font-light">{house.price}</div>
           </div>
@@ -59,20 +60,22 @@ export default function HouseDetail() {
 
       {/* ── Gallery ── */}
       <section className="bg-[#111] p-3">
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-4 grid-flow-dense gap-2 sm:gap-3 max-w-[1600px] mx-auto">
           {allImages.map((src, i) => (
-            <div
-              key={i}
-              className="aspect-[4/3] overflow-hidden cursor-zoom-in group"
+            <button
+              key={src}
+              type="button"
+              aria-label={`Відкрити фото ${i + 1} з ${allImages.length}`}
+              className={`aspect-[4/3] overflow-hidden cursor-zoom-in group ${i === 0 ? 'col-span-2 row-span-2' : ''}`}
               onClick={() => openLightbox(i)}
             >
               <img
                 src={src}
                 alt={`${house.name} — фото ${i + 1}`}
-                loading={i < 3 ? 'eager' : 'lazy'}
-                className="w-full h-full object-cover group-hover:opacity-85 transition-opacity duration-300"
+                loading={i < 5 ? 'eager' : 'lazy'}
+                className="w-full h-full object-cover group-hover:scale-[1.03] group-hover:opacity-90 transition-all duration-500"
               />
-            </div>
+            </button>
           ))}
         </div>
       </section>
@@ -90,15 +93,17 @@ export default function HouseDetail() {
           >
             <button
               onClick={closeLightbox}
-              className="absolute top-6 right-6 text-white/70 hover:text-white transition-colors"
+              aria-label="Закрити"
+              className="absolute z-10 top-4 right-4 sm:top-6 sm:right-6 p-2 text-white/70 hover:text-white transition-colors"
             >
               <X size={28} />
             </button>
             <button
               onClick={(e) => { e.stopPropagation(); prev() }}
-              className="absolute left-6 text-white/70 hover:text-white text-4xl leading-none transition-colors select-none"
+              aria-label="Попереднє фото"
+              className="absolute z-10 left-2 sm:left-6 w-11 h-11 sm:w-[52px] sm:h-[52px] rounded-full bg-black/40 border border-white/15 flex items-center justify-center text-white hover:bg-white/20 transition-colors"
             >
-              ‹
+              <ChevronLeft size={22} />
             </button>
             <motion.img
               key={lightboxIdx}
@@ -107,14 +112,22 @@ export default function HouseDetail() {
               transition={{ duration: 0.2 }}
               src={allImages[lightboxIdx]}
               alt=""
-              className="max-h-[90vh] max-w-[90vw] object-contain"
+              className="max-h-[84vh] max-w-[94vw] sm:max-w-[84vw] object-contain"
+              drag="x"
+              dragConstraints={{ left: 0, right: 0 }}
+              dragElastic={0.35}
+              onDragEnd={(_, info) => {
+                if (info.offset.x < -60) next()
+                else if (info.offset.x > 60) prev()
+              }}
               onClick={(e) => e.stopPropagation()}
             />
             <button
               onClick={(e) => { e.stopPropagation(); next() }}
-              className="absolute right-6 text-white/70 hover:text-white text-4xl leading-none transition-colors select-none"
+              aria-label="Наступне фото"
+              className="absolute z-10 right-2 sm:right-6 w-11 h-11 sm:w-[52px] sm:h-[52px] rounded-full bg-black/40 border border-white/15 flex items-center justify-center text-white hover:bg-white/20 transition-colors"
             >
-              ›
+              <ChevronRight size={22} />
             </button>
             <div className="absolute bottom-6 text-white/40 text-[13px] tracking-widest">
               {lightboxIdx + 1} / {allImages.length}
